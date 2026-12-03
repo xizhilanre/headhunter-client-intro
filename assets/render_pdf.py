@@ -44,7 +44,8 @@ def measure_layout(page) -> list[dict]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--html", default="client-profile.html", help="input HTML")
+    default_html = Path(__file__).resolve().parent / "client-profile-template.html"
+    parser.add_argument("--html", default=str(default_html), help="input HTML")
     parser.add_argument("--pdf", default=None, help="output PDF (default: same name as HTML)")
     parser.add_argument("--preview-dir", default=None, help="PNG preview directory")
     parser.add_argument("--dpi", type=int, default=130, help="preview DPI")
