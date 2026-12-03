@@ -8,6 +8,8 @@
 
 适用于支持 **Agent Skills** 标准的 agent：OpenCode、Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot 等。
 
+> 第一次使用？看 **[QUICKSTART.md](QUICKSTART.md)**：给 Agent 的安装提示词、使用提示词、以及需要准备的资料清单。
+
 ![案例：TTC 候选人版 P1](docs/case-ttc-p1.png)
 ![案例：TTC 候选人版 P2](docs/case-ttc-p2.png)
 
