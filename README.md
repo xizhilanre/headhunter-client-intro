@@ -109,9 +109,18 @@ python -m playwright install chromium
 新开一个 Agent 会话，确认技能列表里有 `headhunter-client-intro`。  
 也可以直接跑模板测试：
 
+macOS / Linux：
+
 ```bash
 cd ~/.config/opencode/skills/headhunter-client-intro
 python assets/render_pdf.py --pdf test.pdf --no-preview
+```
+
+Windows PowerShell：
+
+```powershell
+cd "$env:USERPROFILE\.config\opencode\skills\headhunter-client-intro"
+python assets\render_pdf.py --pdf test.pdf --no-preview
 ```
 
 应输出：
@@ -126,8 +135,12 @@ pages: 2
 ### 更新 / 卸载
 
 ```bash
-# 更新
+# 更新（macOS / Linux）
 cd ~/.config/opencode/skills/headhunter-client-intro
+git pull
+
+# Windows PowerShell
+cd "$env:USERPROFILE\.config\opencode\skills\headhunter-client-intro"
 git pull
 
 # 卸载：删除整个 skill 目录即可
