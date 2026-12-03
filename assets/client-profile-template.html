@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>客户公司介绍 · 候选人版</title>
+<style>
+/* ============================================================
+   猎头客户介绍 · 2 页 A4 模板
+   1. 改 :root 里的品牌色
+   2. 替换 [方括号] 内容
+   3. 用 assets/render_pdf.py 渲染
+   4. 底部留白过大时：补充 05/06 的真实内容，不要用 margin-top:auto
+      把岗位推到底部，否则中间会留一个大洞
+   ============================================================ */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body {
+  font-family: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+:root {
+  --brand: #2563EB;
+  --brand-dark: #0B1220;
+  --brand-soft: #E8F0FF;
+  --accent: #F5C542;
+  --paper: #F7F6F1;
+  --ink: #111827;
+  --muted: #5B6472;
+  --line: #D9DEE7;
+}
+.page {
+  width: 210mm; height: 297mm;
+  background: var(--paper);
+  position: relative; overflow: hidden;
+  page-break-after: always;
+}
+.page:last-child { page-break-after: auto; }
+
+/* ---------- cover ---------- */
+.hdr {
+  background: var(--brand-dark); color: #fff;
+  height: 62mm; padding: 7.5mm 14mm 0;
+  position: relative; overflow: hidden;
+}
+.hdr::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 0.18mm, transparent 0.18mm),
+    linear-gradient(90deg, rgba(255,255,255,.045) 0.18mm, transparent 0.18mm);
+  background-size: 8mm 8mm;
+}
+.hdr::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 0.7mm; background: var(--brand); }
+.net { position: absolute; right: -14mm; top: -6mm; width: 96mm; height: 64mm; opacity: .5; }
+.topline { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 2; }
+.brand { display: flex; align-items: center; gap: 3mm; }
+.brandmark {
+  width: 11mm; height: 11mm; background: var(--brand); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: Roboto, sans-serif; font-size: 11pt; font-weight: 700;
+}
+.brandname { font-family: Roboto, sans-serif; font-size: 7.2pt; letter-spacing: .18em; font-weight: 700; }
+.brandsub { font-family: Roboto, sans-serif; font-size: 5.4pt; letter-spacing: .16em; color: #8FA3B8; margin-top: .8mm; }
+.topright { text-align: right; font-family: Roboto, sans-serif; font-size: 5.6pt; letter-spacing: .16em; color: #8FA3B8; line-height: 1.8; }
+.topright b { color: var(--accent); font-weight: 500; }
+.headline {
+  position: relative; z-index: 2; margin-top: 5mm;
+  font-size: 27pt; line-height: 1.24; font-weight: 700; letter-spacing: .01em;
+}
+.headline .hl {
+  color: #BFD3FF; white-space: nowrap;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 100% .95mm;
+  background-position: 0 calc(100% - .3mm);
+  background-repeat: no-repeat;
+  padding-bottom: 1.5mm;
+}
+.subline { position: relative; z-index: 2; margin-top: 3mm; width: 150mm; font-size: 7.9pt; line-height: 1.62; color: #B9C6D4; }
+.subline b { color: #fff; font-weight: 500; }
+
+/* ---------- stats ---------- */
+.stats { position: relative; z-index: 3; margin: -3mm 14mm 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.stat { background: #fff; border: .25mm solid var(--line); border-top: .9mm solid var(--brand); padding: 3.2mm 3.6mm 2.8mm; height: 22mm; }
+.stat .n { font-family: Roboto, sans-serif; font-size: 19pt; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: var(--ink); }
+.stat .n em { font-style: normal; color: var(--brand); font-size: 11pt; margin-left: .4mm; }
+.stat .l { margin-top: 1.5mm; font-size: 6.9pt; font-weight: 500; color: #263244; }
+.stat .s { margin-top: .5mm; font-size: 5.9pt; color: #7A8494; line-height: 1.35; }
+
+/* ---------- generic ---------- */
+.body { padding: 0 14mm; }
+.sec { margin-top: 4.6mm; }
+.sec-head { display: flex; align-items: baseline; gap: 2.6mm; margin-bottom: 2.6mm; }
+.sec-head .num { font-family: Roboto, sans-serif; font-size: 8pt; font-weight: 700; color: var(--brand); letter-spacing: .06em; }
+.sec-head h3 { font-size: 12.6pt; font-weight: 700; color: var(--ink); }
+.sec-head .en { font-family: Roboto, sans-serif; font-size: 5.6pt; letter-spacing: .16em; color: #93A0B0; }
+.sec-head .rule { flex: 1; height: .22mm; background: var(--line); margin-left: 1mm; }
+.sec-head .badge { font-size: 6.2pt; color: var(--brand); background: var(--brand-soft); padding: 1mm 2.2mm; font-weight: 500; }
+
+/* ---------- who ---------- */
+.who { display: grid; grid-template-columns: 1.6fr 1fr; gap: 6mm; align-items: stretch; }
+.who p { font-size: 8.3pt; line-height: 1.7; color: #334155; }
+.who p + p { margin-top: 1.4mm; }
+.who p b { color: var(--ink); font-weight: 700; }
+.pull { background: var(--brand-soft); padding: 3.6mm 4mm; display: flex; flex-direction: column; justify-content: center; border-left: 1.1mm solid var(--brand); }
+.pull .k { font-family: Roboto, sans-serif; font-size: 5.8pt; letter-spacing: .18em; color: var(--brand); font-weight: 700; }
+.pull .q { margin-top: 1.6mm; font-size: 10pt; line-height: 1.5; font-weight: 700; color: var(--ink); }
+
+/* ---------- model ---------- */
+.model { display: grid; grid-template-columns: 1fr 6.5mm .92fr 6.5mm 1fr; align-items: stretch; }
+.mcard { background: #fff; border: .25mm solid var(--line); padding: 3.2mm 3.6mm; position: relative; }
+.mcard .tag { display: inline-block; font-family: Roboto, sans-serif; font-size: 5.4pt; letter-spacing: .14em; color: var(--brand); border: .22mm solid #A9C4F5; padding: .7mm 1.4mm; }
+.mcard h4 { font-size: 9.8pt; margin-top: 1.8mm; color: var(--ink); font-weight: 700; }
+.mcard h4 small { font-family: Roboto, sans-serif; font-size: 5.8pt; letter-spacing: .12em; color: #8A96A8; font-weight: 400; margin-left: 1mm; }
+.mcard ul { list-style: none; margin-top: 1.8mm; }
+.mcard li { font-size: 6.9pt; line-height: 1.55; color: #415064; padding-left: 3mm; position: relative; }
+.mcard li::before { content: ""; position: absolute; left: 0; top: 1.05mm; width: 1.1mm; height: 1.1mm; background: var(--brand); }
+.status { display: inline-block; margin-top: 2mm; font-size: 6pt; font-weight: 500; padding: .8mm 2mm; background: #EFF4FF; color: var(--brand); }
+.status.live { background: var(--brand); color: #fff; }
+.brain { background: var(--brand-dark); color: #fff; padding: 3.2mm 3.6mm; border-top: .9mm solid var(--accent); display: flex; flex-direction: column; }
+.brain .tag { color: var(--accent); border-color: #3B4A60; }
+.brain h4 { color: #fff; }
+.brain h4 small { color: #8FA3B8; }
+.brain .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4mm 2.6mm; margin-top: 2.4mm; }
+.brain .cell { border-top: .2mm solid #2B3A50; padding-top: 1.2mm; }
+.brain .cell b { display: block; font-size: 7.3pt; color: #E8F0FF; font-weight: 500; }
+.brain .cell span { display: block; font-family: Roboto, sans-serif; font-size: 5.2pt; letter-spacing: .1em; color: #7F93AA; margin-top: .4mm; }
+.brain .a2a { margin-top: auto; padding-top: 2.4mm; font-family: Roboto, sans-serif; font-size: 5.6pt; letter-spacing: .16em; color: #BFD3FF; display: flex; justify-content: space-between; }
+.conn { display: flex; align-items: center; justify-content: center; position: relative; }
+.conn::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: .22mm; background: #B9C6D4; }
+.conn span { position: relative; z-index: 2; background: var(--paper); border: .22mm solid #B9C6D4; color: var(--brand); font-size: 8pt; width: 4.4mm; height: 4.4mm; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.a2a-note { margin-top: 2.2mm; display: flex; gap: 2.6mm; align-items: flex-start; }
+.a2a-note .k { flex: none; font-family: Roboto, sans-serif; font-size: 5.8pt; font-weight: 700; letter-spacing: .12em; color: var(--ink); background: var(--accent); padding: 1mm 1.8mm; }
+.a2a-note p { font-size: 7.2pt; line-height: 1.65; color: #4A5A70; }
+.a2a-note p b { color: var(--ink); }
+
+/* ---------- team ---------- */
+.team { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.person { background: #fff; border: .25mm solid var(--line); padding: 3.2mm 3.8mm; display: grid; grid-template-columns: 11mm 1fr; column-gap: 3.2mm; }
+.avatar { width: 11mm; height: 11mm; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: flex; align-items: center; justify-content: center; font-family: Roboto, sans-serif; font-size: 8pt; font-weight: 700; }
+.pname { font-size: 11.6pt; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.pname span { font-family: Roboto, sans-serif; font-size: 7.2pt; letter-spacing: .08em; color: #7A8494; font-weight: 400; margin-left: 1.2mm; }
+.prole { font-size: 7.4pt; color: var(--brand); font-weight: 500; margin-top: .7mm; }
+.person ul { grid-column: 1 / -1; list-style: none; margin-top: 2.1mm; }
+.person li { font-size: 7pt; line-height: 1.5; color: #415064; padding-left: 3mm; position: relative; margin-bottom: .4mm; }
+.person li::before { content: ""; position: absolute; left: 0; top: 1.05mm; width: 1mm; height: 1mm; background: var(--brand); }
+.team-note { margin-top: 1.5mm; font-size: 6.6pt; color: #6B7A8C; }
+.team-note b { color: var(--brand); }
+
+/* ---------- timeline ---------- */
+.timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: .8mm; }
+.timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 1.15mm; height: .22mm; background: var(--line); }
+.tl { position: relative; padding-top: 4.8mm; }
+.tl::before { content: ""; position: absolute; top: 0; left: 0; width: 2.4mm; height: 2.4mm; border-radius: 50%; background: var(--paper); border: .3mm solid var(--brand); }
+.tl.hot::before { background: var(--brand); box-shadow: 0 0 0 .8mm var(--brand-soft); }
+.tl .d { font-family: Roboto, sans-serif; font-size: 6.1pt; color: #7A8494; }
+.tl .r { font-size: 7.2pt; font-weight: 700; color: #263244; margin-top: .4mm; }
+.tl.hot .r { color: var(--brand); }
+.tl .i { font-size: 6pt; color: #5B6472; margin-top: .3mm; line-height: 1.3; }
+.tl .i b { color: var(--ink); font-weight: 500; }
+
+/* ---------- page 2 ---------- */
+.p2head { padding: 10mm 14mm 0; position: relative; }
+.kicker { font-family: Roboto, sans-serif; font-size: 6.4pt; letter-spacing: .2em; color: var(--brand); font-weight: 700; display: flex; align-items: center; gap: 2mm; }
+.kicker::before { content: ""; width: 4mm; height: 1mm; background: var(--brand); }
+.p2head h2 { margin-top: 3.6mm; font-size: 21.5pt; line-height: 1.34; font-weight: 700; color: var(--ink); }
+.p2head h2 em { font-style: normal; color: var(--brand); background-image: linear-gradient(var(--accent), var(--accent)); background-size: 100% .8mm; background-position: 0 calc(100% - .2mm); background-repeat: no-repeat; padding-bottom: 1.3mm; }
+.p2head .lead { margin-top: 2.8mm; font-size: 8.2pt; line-height: 1.7; color: #4A5A70; width: 160mm; }
+.p2head .topmeta { position: absolute; right: 14mm; top: 10mm; text-align: right; font-family: Roboto, sans-serif; font-size: 5.6pt; letter-spacing: .16em; color: #8A96A8; line-height: 1.9; }
+.p2body { padding: 0 14mm; }
+.main { display: grid; grid-template-columns: 1.14fr .86fr; gap: 7mm; margin-top: 6mm; }
+.role-item { display: grid; grid-template-columns: 7mm 1fr; column-gap: 2.8mm; margin-bottom: 3.6mm; }
+.role-item .idx { font-family: Roboto, sans-serif; font-size: 7pt; font-weight: 700; color: var(--brand); border-top: .8mm solid var(--brand); padding-top: 1mm; }
+.role-item h4 { font-size: 9.6pt; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.role-item h4 span { font-family: Roboto, sans-serif; font-size: 5.8pt; letter-spacing: .1em; color: #93A0B0; font-weight: 400; margin-left: 1.2mm; }
+.role-item p { margin-top: 1mm; font-size: 7.4pt; line-height: 1.66; color: #4A5A70; }
+.role-item p b { color: var(--ink); font-weight: 500; }
+
+.tech-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2mm; }
+.tech { background: #fff; border: .25mm solid var(--line); border-top: .7mm solid #9DB9F0; padding: 2.6mm 3mm 2.8mm; }
+.tech .t { font-family: Roboto, sans-serif; font-size: 5.2pt; letter-spacing: .12em; color: var(--brand); }
+.tech h5 { font-size: 7.8pt; color: var(--ink); margin-top: .8mm; font-weight: 700; }
+.tech p { font-size: 6.5pt; line-height: 1.55; color: #5B6472; margin-top: .7mm; }
+.tech-note { margin-top: 2mm; font-size: 6.6pt; color: #6B7A8C; }
+.tech-note b { color: var(--brand); }
+
+.now { background: var(--brand-dark); color: #fff; padding: 4.4mm 4.6mm; border-top: .9mm solid var(--accent); }
+.now .k { font-family: Roboto, sans-serif; font-size: 5.9pt; letter-spacing: .18em; color: var(--accent); font-weight: 700; }
+.now h4 { font-size: 10.5pt; margin-top: 1.4mm; color: #fff; font-weight: 700; }
+.now .rows { margin-top: 3.2mm; }
+.now .row { display: flex; justify-content: space-between; align-items: baseline; padding: 1.8mm 0; border-top: .2mm solid #2B3A50; }
+.now .row .a { font-size: 6.8pt; color: #9FB0C4; }
+.now .row .b { font-size: 7.6pt; color: #E8F0FF; font-weight: 500; text-align: right; }
+.now .row .b em { font-style: normal; color: var(--accent); }
+
+.work { margin-top: 5.4mm; }
+.work .row { display: grid; grid-template-columns: 21mm 1fr; gap: 2mm; padding: 1.8mm 0; border-top: .22mm solid var(--line); }
+.work .row:last-child { border-bottom: .22mm solid var(--line); }
+.work .a { font-size: 7.2pt; font-weight: 700; color: var(--ink); }
+.work .b { font-size: 6.9pt; line-height: 1.55; color: #5B6472; }
+
+.quote { margin-top: 4.6mm; background: var(--brand-soft); padding: 3.8mm 4.2mm; border-left: 1mm solid var(--brand); }
+.quote p { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 9.4pt; line-height: 1.65; font-weight: 600; color: var(--ink); }
+.quote .by { margin-top: 2mm; font-size: 6.2pt; color: #5B6472; }
+.quote .by b { color: var(--brand); }
+
+.why-c { margin-top: 4.2mm; }
+.why-c .sec-head { margin-bottom: 1mm; }
+.wc { display: grid; grid-template-columns: 19mm 1fr; gap: 1.6mm; padding: 1.35mm 0; border-top: .22mm solid var(--line); }
+.wc b { font-size: 6.9pt; color: var(--ink); font-weight: 700; }
+.wc span { font-size: 6.3pt; line-height: 1.45; color: #5B6472; }
+.wc span em { font-style: normal; color: var(--brand); font-weight: 500; }
+
+/* ---------- jobs + location ---------- */
+.jobs { margin-top: 5.6mm; }
+.job-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+.job { background: #fff; border: .25mm solid var(--line); border-top: .9mm solid var(--brand); padding: 3.8mm 4.2mm; }
+.job .cat { font-family: Roboto, sans-serif; font-size: 5.4pt; letter-spacing: .14em; color: var(--brand); }
+.job h4 { font-size: 9.6pt; font-weight: 700; color: var(--ink); margin-top: 1mm; line-height: 1.35; }
+.job p { font-size: 6.9pt; line-height: 1.6; color: #5B6472; margin-top: 1.4mm; }
+.loc-banner { margin-top: 3.4mm; display: flex; align-items: center; gap: 3mm; background: var(--brand-dark); color: #fff; padding: 2.8mm 4mm; border-left: 1.3mm solid var(--accent); }
+.loc-banner .pin { width: 2.8mm; height: 2.8mm; border-radius: 50%; background: var(--accent); flex: none; }
+.loc-banner .place { font-size: 10.4pt; font-weight: 700; color: #fff; white-space: nowrap; }
+.loc-banner .place span { font-size: 6.8pt; color: #9FB0C4; font-weight: 400; margin-left: 1.8mm; }
+.loc-banner .meta { margin-left: auto; font-size: 6.2pt; color: #8FA3B8; white-space: nowrap; }
+
+/* ---------- footer ---------- */
+.foot { position: absolute; left: 14mm; right: 14mm; bottom: 6.5mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 6pt; color: #8A96A8; border-top: .22mm solid var(--line); padding-top: 2mm; }
+.foot .pno { font-family: Roboto, sans-serif; font-size: 6.4pt; letter-spacing: .1em; }
+.foot b { color: var(--brand); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page">
+  <div class="hdr">
+    <svg class="net" viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="var(--brand)" stroke-width="0.5" opacity="0.8">
+        <path d="M37 60 L98 34 L151 70 L210 42 L266 78"/>
+        <path d="M37 60 L82 112 L151 70 L193 124 L266 78"/>
+        <path d="M98 34 L82 112 L193 124 L210 42"/>
+        <path d="M151 70 L164 152 L193 124"/>
+        <path d="M82 112 L52 164 L164 152"/>
+        <path d="M210 42 L236 140 L266 78"/>
+      </g>
+      <g fill="var(--brand-soft)">
+        <circle cx="37" cy="60" r="2.2"/><circle cx="98" cy="34" r="3.2"/><circle cx="151" cy="70" r="2.6"/>
+        <circle cx="210" cy="42" r="2.2"/><circle cx="266" cy="78" r="2.8"/><circle cx="82" cy="112" r="2"/>
+        <circle cx="193" cy="124" r="3.4"/><circle cx="164" cy="152" r="2.2"/><circle cx="52" cy="164" r="1.8"/>
+        <circle cx="236" cy="140" r="1.8"/>
+      </g>
+      <circle cx="193" cy="124" r="8" stroke="var(--accent)" stroke-width="0.7"/>
+    </svg>
+
+    <div class="topline">
+      <div class="brand">
+        <div class="brandmark">A</div>
+        <div>
+          <div class="brandname">ACME AI</div>
+          <div class="brandsub">[BRAND TAGLINE / CATEGORY]</div>
+        </div>
+      </div>
+      <div class="topright">COMPANY PROFILE<br><b>[YYYY.MM]</b> / [CITY]</div>
+    </div>
+
+    <div class="headline">让每一个 [目标用户]，<br>都能<span class="hl">[获得的核心价值]</span>。</div>
+    <div class="subline">[副标题：一端是<b>[谁]</b>，一端是<b>[谁]</b>，中间是 [公司] 用 [核心能力] 做出的 [产品/系统] 。]</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n">1,000<em>+</em></div><div class="l">[服务客户]</div><div class="s">[覆盖行业 / 场景]</div></div>
+    <div class="stat"><div class="n">100<em>万+</em></div><div class="l">[链接用户 / 人才]</div><div class="s">[数据标签 / 画像]</div></div>
+    <div class="stat"><div class="n">10</div><div class="l">[城市与区域]</div><div class="s">[城市列表]</div></div>
+    <div class="stat"><div class="n">A<em>轮</em></div><div class="l">[融资阶段]</div><div class="s">[投资方 / 时间]</div></div>
+  </div>
+
+  <div class="body">
+    <div class="sec">
+      <div class="sec-head"><span class="num">01</span><h3>我们是谁</h3><span class="en">WHO WE ARE</span><span class="rule"></span></div>
+      <div class="who">
+        <div>
+          <p><b>[公司] 是一家 [类型] 公司，不是 [容易混淆的旧品类]。</b>[成立时间/地点]，我们把 [核心能力] 做成 [产品/系统]。[一句业务闭环]。</p>
+          <p>[第二段：服务谁、解决什么问题、现在到什么阶段、凭什么不一样。]</p>
+        </div>
+        <div class="pull"><div class="k">THE SHIFT</div><div class="q">从「[旧方式]」<br>到「[新方式]」。</div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span class="num">02</span><h3>一套系统，连接两端</h3><span class="en">BUSINESS MODEL</span><span class="rule"></span></div>
+      <div class="model">
+        <div class="mcard">
+          <span class="tag">B 端 / [客户侧]</span>
+          <h4>[业务 A] <small>[EN NAME]</small></h4>
+          <ul><li>[核心动作 1]</li><li>[核心动作 2]</li><li>[核心动作 3]</li><li>[核心动作 4]</li></ul>
+          <span class="status live">[状态：已上线 / 真实客户]</span>
+        </div>
+        <div class="conn"><span>⇄</span></div>
+        <div class="mcard brain">
+          <span class="tag">[中心能力]</span>
+          <h4>[产品名] <small>[EN NAME]</small></h4>
+          <div class="grid2">
+            <div class="cell"><b>[能力 1]</b><span>[EN]</span></div>
+            <div class="cell"><b>[能力 2]</b><span>[EN]</span></div>
+            <div class="cell"><b>[能力 3]</b><span>[EN]</span></div>
+            <div class="cell"><b>[能力 4]</b><span>[EN]</span></div>
+          </div>
+          <div class="a2a"><span>[NETWORK / A2A]</span><span>[YEAR] →</span></div>
+        </div>
+        <div class="conn"><span>⇄</span></div>
+        <div class="mcard">
+          <span class="tag">C 端 / [用户侧]</span>
+          <h4>[业务 B] <small>[EN NAME]</small></h4>
+          <ul><li>[核心动作 1]</li><li>[核心动作 2]</li><li>[核心动作 3]</li><li>[核心动作 4]</li></ul>
+          <span class="status">[状态：上线中 / 放量中]</span>
+        </div>
+      </div>
+      <div class="a2a-note"><div class="k">WHY</div><p><b>[一句话解释业务闭环/壁垒]。</b>[补充一句阶段或数据。]</p></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span class="num">03</span><h3>核心团队</h3><span class="en">FOUNDING TEAM</span><span class="rule"></span></div>
+      <div class="team">
+        <div class="person">
+          <div class="avatar">A</div>
+          <div><div class="pname">[姓名] <span>[EN]</span></div><div class="prole">[创始人 & CEO]</div></div>
+          <ul><li>[学历 / 专业]</li><li>[最相关经历 1]</li><li>[最相关经历 2]</li><li>[与当前业务的连接]</li></ul>
+        </div>
+        <div class="person">
+          <div class="avatar">B</div>
+          <div><div class="pname">[姓名] <span>[EN]</span></div><div class="prole">[联合创始人 & CTO]</div></div>
+          <ul><li>[学历 / 专业]</li><li>[最相关经历 1]</li><li>[最相关经历 2]</li><li>[与当前业务的连接]</li></ul>
+        </div>
+      </div>
+      <div class="team-note">核心团队来自 <b>[公司 A、公司 B、公司 C]</b>；[一句团队特点]。</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span class="num">04</span><h3>资本与进展</h3><span class="en">FUNDING & MILESTONES</span><span class="rule"></span><span class="badge">[累计融资 / 轮次]</span></div>
+      <div class="timeline">
+        <div class="tl"><div class="d">[YYYY.MM]</div><div class="r">[天使轮]</div><div class="i">[投资方]</div></div>
+        <div class="tl"><div class="d">[YYYY.MM]</div><div class="r">[Pre-A]</div><div class="i">[投资方]</div></div>
+        <div class="tl"><div class="d">[YYYY.MM]</div><div class="r">[A 轮]</div><div class="i">[投资方]</div></div>
+        <div class="tl hot"><div class="d">[YYYY.MM]</div><div class="r">[最新轮次]</div><div class="i"><b>[金额]</b><br>[投资方]</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div>[公司名] · [官网] &nbsp;|&nbsp; [一句话定位]</div><div class="pno">01 <b>/</b> 02</div></div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page p2">
+  <div class="p2head">
+    <div class="topmeta">FOR CANDIDATES<br>[CITY] · [YYYY.MM]</div>
+    <div class="kicker">02 / FOR CANDIDATES</div>
+    <h2>在 [阶段 / 产品] 里，<br>做 [角色 / Ownership] 的 <em>[关键词]</em>。</h2>
+    <p class="lead">[公司] 正在 [当前重点]：<b>[B 端/C 端/产品] 已 [阶段]</b>，[另一条线] [阶段]。我们要找的，是 [一句话画像]。</p>
+  </div>
+
+  <div class="p2body">
+    <div class="main">
+      <div class="left">
+        <div class="sec" style="margin-top:0">
+          <div class="sec-head"><span class="num">05</span><h3>你加入后做什么</h3><span class="en">THE WORK</span><span class="rule"></span></div>
+          <div class="role-item"><div class="idx">01</div><div><h4>[业务线 A]：把 [什么] 做成 [什么结果] <span>[TAG]</span></h4><p>[从哪到哪、解决什么问题、能 own 什么。]</p></div></div>
+          <div class="role-item"><div class="idx">02</div><div><h4>[业务线 B]：让 [产品] 真正 [能力] <span>[TAG]</span></h4><p>[从哪到哪、解决什么问题、能 own 什么。]</p></div></div>
+          <div class="role-item" style="margin-bottom:0"><div class="idx">03</div><div><h4>[业务线 C]：让 [什么] 直接 [什么] <span>[TAG]</span></h4><p>[从哪到哪、解决什么问题、能 own 什么。]</p></div></div>
+        </div>
+
+        <div class="sec" style="margin-top:5.6mm">
+          <div class="sec-head"><span class="num">06</span><h3>你会遇到的技术挑战</h3><span class="en">ENGINEERING</span><span class="rule"></span></div>
+          <div class="tech-grid">
+            <div class="tech"><div class="t">01 / RUNTIME</div><h5>[Runtime / Harness]</h5><p>[具体难在哪，1–2 行。]</p></div>
+            <div class="tech"><div class="t">02 / TOOLS</div><h5>[工具调用 / 权限]</h5><p>[具体难在哪，1–2 行。]</p></div>
+            <div class="tech"><div class="t">03 / MEMORY</div><h5>[记忆 / 上下文]</h5><p>[具体难在哪，1–2 行。]</p></div>
+            <div class="tech"><div class="t">04 / RETRIEVAL</div><h5>[检索 / 匹配]</h5><p>[具体难在哪，1–2 行。]</p></div>
+            <div class="tech"><div class="t">05 / EVAL</div><h5>[评测 / 反馈]</h5><p>[具体难在哪，1–2 行。]</p></div>
+            <div class="tech"><div class="t">06 / INFRA</div><h5>[工程底座]</h5><p>[具体难在哪，1–2 行。]</p></div>
+          </div>
+          <div class="tech-note">[一句技术文化/门槛，例如：语言不设教条，重系统抽象与工程深度。]</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="now">
+          <div class="k">WHY NOW</div><h4>现在加入的时机</h4>
+          <div class="rows">
+            <div class="row"><span class="a">[业务 A]</span><span class="b">[阶段]</span></div>
+            <div class="row"><span class="a">[业务 B]</span><span class="b">[阶段]</span></div>
+            <div class="row"><span class="a">[目标]</span><span class="b"><em>[数字]</em> [单位]</span></div>
+            <div class="row"><span class="a">[目标]</span><span class="b"><em>[数字]</em> [单位]</span></div>
+          </div>
+        </div>
+
+        <div class="work">
+          <div class="sec-head" style="margin-bottom:1.2mm"><span class="num">07</span><h3>团队与工作方式</h3><span class="rule"></span></div>
+          <div class="row"><div class="a">[Owner 制]</div><div class="b">[模块负责人直接对结果负责]</div></div>
+          <div class="row"><div class="a">[一线编码]</div><div class="b">[不设纯管理岗，技术负责人下场写代码]</div></div>
+          <div class="row"><div class="a">[AI Native]</div><div class="b">[日常使用 Claude Code / Cursor / OpenCode]</div></div>
+          <div class="row"><div class="a">[真实反馈]</div><div class="b">[每天回流真实数据]</div></div>
+        </div>
+
+        <div class="quote"><p>「[一句创始人/团队的话，10–20 字。]」</p><div class="by"><b>[姓名]</b> · [头衔]</div></div>
+
+        <div class="why-c">
+          <div class="sec-head"><span class="num">08</span><h3>为什么是现在</h3><span class="rule"></span></div>
+          <div class="wc"><b>01 [产品阶段]</b><span>[一句证据]</span></div>
+          <div class="wc"><b>02 [数据复利]</b><span>[一句证据]</span></div>
+          <div class="wc"><b>03 [组织重写]</b><span>[一句证据]</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="jobs">
+      <div class="sec-head"><span class="num">09</span><h3>在招方向</h3><span class="en">OPEN ROLES</span><span class="rule"></span></div>
+      <div class="job-grid">
+        <div class="job"><div class="cat">[ENGINEERING]</div><h4>[岗位 1]<br>（[方向]）</h4><p>[技术栈 / 业务方向 / ownership，2–3 行。]</p></div>
+        <div class="job"><div class="cat">[PRODUCT]</div><h4>[岗位 2]<br>（[方向]）</h4><p>[业务方向 / 能力要求 / ownership，2–3 行。]</p></div>
+      </div>
+      <div class="loc-banner">
+        <span class="pin"></span>
+        <div class="place">[城市] · [区域/楼宇]<span>[全职 · 现场办公 · 小团队 · 高节奏]</span></div>
+        <div class="meta">具体职责与职级以沟通为准</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><div>[公司名]（[主体名]）· 本材料基于公开资料整理，仅供候选人了解公司使用，不构成任何承诺。信息截至 [YYYY.MM]。</div><div class="pno">02 <b>/</b> 02</div></div>
+</div>
+
+</body>
+</html>
