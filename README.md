@@ -6,6 +6,8 @@
 
 不绑定任何客户。TTC 只是案例，不是模板。
 
+适用于支持 **Agent Skills** 标准的 agent：OpenCode、Claude Code、Codex、Cursor、Gemini CLI、GitHub Copilot 等。
+
 ![案例：TTC 候选人版 P1](docs/case-ttc-p1.png)
 ![案例：TTC 候选人版 P2](docs/case-ttc-p2.png)
 
@@ -52,6 +54,25 @@
 
 ---
 
+## 适配哪些 Agent
+
+本 skill 遵循 **Agent Skills** 标准（`SKILL.md` + `references/` + `assets/`）。支持该标准的 agent 可以直接安装；**共用 `~/.agents/skills` 最省事**。
+
+| Agent | 个人目录 | 项目目录 | 调用方式 |
+|---|---|---|---|
+| **OpenCode** | `~/.config/opencode/skills/`、`~/.agents/skills/`、`~/.claude/skills/` | `.opencode/skills/`、`.agents/skills/`、`.claude/skills/` | `@headhunter-client-intro` |
+| **Claude Code** | `~/.claude/skills/` | `.claude/skills/` | `/headhunter-client-intro` |
+| **Codex** | `~/.agents/skills/`（旧版 `~/.codex/skills/`） | `.agents/skills/`（从当前目录到 repo root） | `$headhunter-client-intro` 或 `/skills` |
+| **Cursor** | `~/.cursor/skills/` 或 `~/.agents/skills/` | `.cursor/skills/` 或 `.agents/skills/` | `/headhunter-client-intro` |
+| **Gemini CLI** | `~/.gemini/skills/` 或 `~/.agents/skills/` | `.gemini/skills/` 或 `.agents/skills/` | `/skills list` |
+| **GitHub Copilot** | `~/.copilot/skills/` 或 `~/.agents/skills/` | `.github/skills/`、`.agents/skills/`、`.claude/skills/` | 按描述自动加载 |
+
+> Claude Code 的文档只列 `.claude/skills`，不读 `.agents/skills`；其他大多数 agent 都读 `.agents/skills`。路径可能随版本变化，以你所用 agent 的 skills 文档为准（本表核对于 2026.10）。
+
+其他支持 Agent Skills 的客户端（Windsurf、Amp、Cline、Warp、Goose 等）优先尝试 `~/.agents/skills`；不支持 skills 的客户端，可以把 `SKILL.md` 和 `references/` 当普通文档让 Agent 读取，但不会自动加载。
+
+补充：Cursor 还会兼容读取 `.claude/skills` 和 `.codex/skills`；Gemini CLI 同名时 `.agents/skills` 优先。
+
 ## 安装
 
 ### 前置条件
@@ -60,7 +81,27 @@
 - Python 3.11+
 - 浏览器：优先使用本机 Edge；没有 Edge 时安装 Chromium
 
-### 方式 1：OpenCode 全局安装（推荐）
+### 方式 1：通用安装（推荐，适配大多数 agent）
+
+装到 `~/.agents/skills`，Codex、Cursor、Gemini CLI、GitHub Copilot、OpenCode 等大多能直接读取。
+
+macOS / Linux：
+
+```bash
+git clone https://github.com/xizhilanre/headhunter-client-intro.git \
+  ~/.agents/skills/headhunter-client-intro
+```
+
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/xizhilanre/headhunter-client-intro.git `
+  "$env:USERPROFILE\.agents\skills\headhunter-client-intro"
+```
+
+> Claude Code 不读 `.agents/skills`，用下面的 Claude Code 目录。
+
+### 方式 2：OpenCode 原生目录
 
 macOS / Linux：
 
@@ -76,18 +117,44 @@ git clone https://github.com/xizhilanre/headhunter-client-intro.git `
   "$env:USERPROFILE\.config\opencode\skills\headhunter-client-intro"
 ```
 
-### 方式 2：通用 Agent Skills
+### 方式 3：Claude Code 原生目录
+
+macOS / Linux：
 
 ```bash
 git clone https://github.com/xizhilanre/headhunter-client-intro.git \
-  ~/.agents/skills/headhunter-client-intro
+  ~/.claude/skills/headhunter-client-intro
 ```
 
-### 方式 3：项目级安装
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/xizhilanre/headhunter-client-intro.git `
+  "$env:USERPROFILE\.claude\skills\headhunter-client-intro"
+```
+
+如果你已经装在 `~/.agents/skills`，也可以给 Claude Code 建一个软链，避免重复下载：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s ~/.agents/skills/headhunter-client-intro \
+  ~/.claude/skills/headhunter-client-intro
+```
+
+### 方式 4：项目级安装（团队共享）
+
+项目级统一用 `.agents/skills`，Codex / Cursor / Gemini CLI / Copilot / OpenCode 大多能读：
 
 ```bash
 git clone https://github.com/xizhilanre/headhunter-client-intro.git \
-  .opencode/skills/headhunter-client-intro
+  .agents/skills/headhunter-client-intro
+```
+
+Claude Code 项目级用 `.claude/skills`：
+
+```bash
+git clone https://github.com/xizhilanre/headhunter-client-intro.git \
+  .claude/skills/headhunter-client-intro
 ```
 
 ### 安装依赖
@@ -106,20 +173,28 @@ python -m playwright install chromium
 
 ### 验证安装
 
-新开一个 Agent 会话，确认技能列表里有 `headhunter-client-intro`。  
-也可以直接跑模板测试：
+新开一个 Agent 会话，按上表的调用方式确认 skill 能被识别：
+
+- OpenCode：输入 `@headhunter-client-intro`
+- Claude Code：输入 `/headhunter-client-intro`
+- Codex：输入 `$headhunter-client-intro` 或 `/skills`
+- Cursor：输入 `/headhunter-client-intro`
+- Gemini CLI：输入 `/skills list`
+- Copilot：直接用自然语言描述任务，或查看 skills 列表
+
+也可以不依赖 agent，直接跑模板测试（`cd` 到你实际安装的目录）：
 
 macOS / Linux：
 
 ```bash
-cd ~/.config/opencode/skills/headhunter-client-intro
+cd ~/.agents/skills/headhunter-client-intro
 python assets/render_pdf.py --pdf test.pdf --no-preview
 ```
 
 Windows PowerShell：
 
 ```powershell
-cd "$env:USERPROFILE\.config\opencode\skills\headhunter-client-intro"
+cd "$env:USERPROFILE\.agents\skills\headhunter-client-intro"
 python assets\render_pdf.py --pdf test.pdf --no-preview
 ```
 
@@ -135,12 +210,12 @@ pages: 2
 ### 更新 / 卸载
 
 ```bash
-# 更新（macOS / Linux）
-cd ~/.config/opencode/skills/headhunter-client-intro
+# 更新（路径换成你实际安装的目录）
+cd ~/.agents/skills/headhunter-client-intro
 git pull
 
 # Windows PowerShell
-cd "$env:USERPROFILE\.config\opencode\skills\headhunter-client-intro"
+cd "$env:USERPROFILE\.agents\skills\headhunter-client-intro"
 git pull
 
 # 卸载：删除整个 skill 目录即可
@@ -390,7 +465,8 @@ python assets/render_pdf.py --channel chromium
 ### Q：怎么更新 skill？
 
 ```bash
-cd ~/.config/opencode/skills/headhunter-client-intro
+cd <你实际安装的 skill 目录>
+# 例如：~/.agents/skills/headhunter-client-intro
 git pull
 ```
 
