@@ -74,6 +74,8 @@ python -m playwright install chromium
 
 ## 快速开始
 
+macOS / Linux：
+
 ```bash
 # 1. 建客户目录（按你的工作区调整路径）
 mkdir -p clients/<client>/source
@@ -86,6 +88,16 @@ cp assets/client-profile-template.html clients/<client>/source/<client>_profile.
 python assets/render_pdf.py \
   --html clients/<client>/source/<client>_profile.html \
   --pdf "clients/<client>/<client> 公司介绍_候选人版_2026.12.pdf"
+```
+
+Windows PowerShell：
+
+```powershell
+New-Item -ItemType Directory -Force clients\<client>\source
+Copy-Item assets\client-profile-template.html clients\<client>\source\<client>_profile.html
+python assets\render_pdf.py `
+  --html "clients\<client>\source\<client>_profile.html" `
+  --pdf "clients\<client>\<client> 公司介绍_候选人版_2026.12.pdf"
 ```
 
 脚本会输出：
